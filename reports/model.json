@@ -1,0 +1,157 @@
+{
+  "config": {
+    "rounds": 600,
+    "learning_rate": 0.05,
+    "leaves": 31,
+    "min_child": 50,
+    "folds": 5,
+    "min_vehicle_trips": 5,
+    "seed": 42
+  },
+  "train_trips": 18986,
+  "train_vehicles": 338,
+  "test_trips": 3157,
+  "test_vehicles": 201,
+  "test_from": "2018-09-01",
+  "cv": {
+    "lightgbm": {
+      "mae": 1.191512509227497,
+      "mape": 0.13217614603268302,
+      "pinball": 0.38993137885340384,
+      "coverage_80": 0.6334140945960182,
+      "width_80": 2.6521844889709
+    },
+    "linear": {
+      "mae": 2.294092906098742,
+      "mape": 0.25310045235472906,
+      "pinball": 0.7542068304552378,
+      "coverage_80": 0.7976403665859054,
+      "width_80": 7.166679109838222
+    },
+    "type_average": {
+      "mae": 2.3243653038400116,
+      "mape": 0.25567763866915255,
+      "pinball": 0.741179587114367,
+      "coverage_80": 0.7989571263035922,
+      "width_80": 6.980044641122707
+    }
+  },
+  "test": {
+    "lightgbm": {
+      "mae": 0.8757541693223767,
+      "mape": 0.10935699145087609,
+      "pinball": 0.2804108558717848,
+      "coverage_80": 0.7412100095026924,
+      "width_80": 2.589127194764715
+    },
+    "lightgbm_conformal": {
+      "mae": 0.8757541693223767,
+      "mape": 0.10935699145087609,
+      "pinball": 0.2803710201563769,
+      "coverage_80": 0.8492239467849224,
+      "width_80": 3.202680080156544
+    },
+    "vehicle_average": {
+      "mae": 1.416152463513939,
+      "mape": 0.16961414811348827,
+      "pinball": 0.45826629513856515,
+      "coverage_80": 0.7982261640798226,
+      "width_80": 4.325983185469853
+    },
+    "linear": {
+      "mae": 2.0347386219036445,
+      "mape": 0.24832360134442502,
+      "pinball": 0.6681121892814095,
+      "coverage_80": 0.8384542286981311,
+      "width_80": 7.172230119491208
+    }
+  },
+  "comparisons": {
+    "vehicle_average": {
+      "difference": -0.5403982941915625,
+      "ci_low": -0.6315875286486592,
+      "ci_high": -0.45732819988437573
+    },
+    "linear": {
+      "difference": -1.158984452581268,
+      "ci_low": -1.3495892902345785,
+      "ci_high": -0.970325650780975
+    }
+  },
+  "conformal": {
+    "margin": 0.30677644269591425,
+    "calibration_trips": 2902,
+    "calibration_coverage_raw": 0.6802205375603032
+  },
+  "shap_groups": {
+    "route_traffic": 0.876405050944825,
+    "weather_time": 0.31243893133740297,
+    "driving": 0.8565374036641202,
+    "vehicle": 2.0087790304341384
+  },
+  "shap_features": [
+    {
+      "feature": "vehicle_type",
+      "mean_abs": 1.5633193962034915
+    },
+    {
+      "feature": "displacement_l",
+      "mean_abs": 0.8391871101210138
+    },
+    {
+      "feature": "kinetic_kj_per_km",
+      "mean_abs": 0.7483038221950875
+    },
+    {
+      "feature": "speed_mean_kmh",
+      "mean_abs": 0.6198855934869183
+    },
+    {
+      "feature": "idle_share",
+      "mean_abs": 0.4266125881867787
+    },
+    {
+      "feature": "oat_c",
+      "mean_abs": 0.30080744095053985
+    },
+    {
+      "feature": "fuel_source",
+      "mean_abs": 0.17535516911325133
+    },
+    {
+      "feature": "mass_kg",
+      "mean_abs": 0.15904493689294188
+    },
+    {
+      "feature": "speed_max_kmh",
+      "mean_abs": 0.14780914858785069
+    },
+    {
+      "feature": "pke_per_km",
+      "mean_abs": 0.13712948715488663
+    },
+    {
+      "feature": "hour",
+      "mean_abs": 0.05809682421046824
+    },
+    {
+      "feature": "distance_km",
+      "mean_abs": 0.05321465510088412
+    },
+    {
+      "feature": "stops_per_km",
+      "mean_abs": 0.05279944140320724
+    },
+    {
+      "feature": "weekday",
+      "mean_abs": 0.0339443152388235
+    },
+    {
+      "feature": "vehicle_class",
+      "mean_abs": 0.0010109762196250536
+    }
+  ],
+  "base_value": 9.541693166567597,
+  "vehicles_ranked": 158,
+  "vehicles_review": 39
+}

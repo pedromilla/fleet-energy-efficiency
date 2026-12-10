@@ -137,6 +137,29 @@ without engine signals). Temperature: own 17,835, fleet hour 10,152, fleet day 4
 `pke_per_km`, `kinetic_kj_per_km`, `moving_time_s`, `idle_share`, `stops`, `stops_per_km`,
 `speed_coverage`; `oat_c`, `oat_source`; `valid_base`, `valid_fuel`, `valid_elec`.
 
+## Expected consumption model (`make train`)
+
+`src/energylens/model.py`, full results in [`reports/model.md`](../reports/model.md). Target:
+L/100 km of valid ICE and HEV trips. Inputs, in four groups: route and traffic (distance, mean
+speed, stops per km, idle share), weather and time (outside temperature, hour, weekday), driving
+dynamics (kinetic energy per km, its mass-free version, top speed) and vehicle (type, class,
+mass, displacement, fuel source). Test: trips from 2018-09-01 (3,157 trips, 201 vehicles),
+trained on 18,986 earlier ones.
+
+| Model | MAE (L/100 km) | P10–P90 coverage |
+|---|--:|--:|
+| LightGBM quantile | 0.88 | 74.1 % (raw), 84.9 % (conformal) |
+| Baseline: vehicle average | 1.42 | 79.8 % |
+| Baseline: linear (distance, temperature, type) | 2.03 | 83.8 % |
+
+`processed/predictions_test.parquet`: test trips with the actual `fuel_l_100km`, `p10`, `p50`,
+`p90` (conformal interval), the SHAP base value (`shap_base`), group contributions
+(`shap_route_traffic`, `shap_weather_time`, `shap_driving`, `shap_vehicle`) and per-feature
+contributions (`shapf_*`); base + contributions = `p50`.
+`processed/vehicle_efficiency.parquet`: vehicles with 5+ test trips: actual and expected mean,
+`excess` (actual − expected), `driving` (mean driving-dynamics contribution) with its standard
+error, and `review` (driving contribution above zero with 95 % confidence).
+
 ## Privacy
 
 Even after the authors' de-identification, GPS traces are personal data. In this project:

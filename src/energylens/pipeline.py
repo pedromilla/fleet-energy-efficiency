@@ -71,9 +71,11 @@ def run_features() -> dict[str, object]:
     return summary
 
 
-def run_train() -> None:
-    """Train models and baselines."""
-    _not_implemented("train")
+def run_train() -> dict[str, object]:
+    """Quantile model of expected consumption, baselines and SHAP (step 6.4)."""
+    from energylens import model
+
+    return model.run()
 
 
 def run_evaluate() -> None:

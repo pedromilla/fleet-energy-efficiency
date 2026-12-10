@@ -34,7 +34,7 @@ data: ## Download VED (pinned commit, SHA-256), extract and build the trip table
 features: ## Physical features per trip and private H3 aggregates (300 m trim, 5 trips/3 cars)
 	$(PY) -m $(PKG) features
 
-train: ## Train models and baselines
+train: ## Quantile model of expected consumption, baselines, SHAP
 	$(PY) -m $(PKG) train
 
 evaluate: ## Evaluate vs baseline and write app artifacts to data/app/

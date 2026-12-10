@@ -57,11 +57,6 @@ def run_data() -> dict[str, object]:
     return ingest.run()
 
 
-def _not_implemented(stage: str) -> None:
-    """Log that a stage still has to be implemented in the project."""
-    log.warning("stage '%s' is not implemented in the template", stage)
-
-
 def run_features() -> dict[str, object]:
     """Physical features per trip: fuel, electricity, kinetic energy, idle, stops (6.2)."""
     from energylens import physics, privacy
@@ -78,6 +73,8 @@ def run_train() -> dict[str, object]:
     return model.run()
 
 
-def run_evaluate() -> None:
-    """Evaluate models against the baseline and write app artifacts."""
-    _not_implemented("evaluate")
+def run_evaluate() -> dict[str, object]:
+    """Electric replacement: share of days covered by an EV's range, savings and CO2 (6.5)."""
+    from energylens import electrify
+
+    return electrify.run()

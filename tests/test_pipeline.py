@@ -7,7 +7,7 @@ import pandera.pandas as pa
 import pytest
 
 from energylens import pipeline
-from energylens.__main__ import main
+from energylens.__main__ import STAGES, main
 from energylens.schemas import DEMO_SCHEMA
 
 
@@ -40,6 +40,12 @@ def test_demo_app_data_roundtrip(tmp_path, monkeypatch) -> None:
     pd.testing.assert_frame_equal(pipeline.load_app_data(out), pipeline.make_demo_data())
 
 
-def test_cli_runs_stub_stage() -> None:
-    """CLI accepts a known stage and returns 0."""
-    assert main(["evaluate"]) == 0
+def test_cli_offers_the_four_stages() -> None:
+    """The CLI exposes exactly the pipeline stages, in order."""
+    assert list(STAGES) == ["data", "features", "train", "evaluate"]
+
+
+def test_cli_rejects_an_unknown_stage() -> None:
+    """An unknown stage is an argparse error, not a silent no-op."""
+    with pytest.raises(SystemExit):
+        main(["deploy"])

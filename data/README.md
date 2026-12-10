@@ -6,7 +6,7 @@
 |---|---|---|
 | `raw/` | no | The four VED files as downloaded (about 176 MB), each checked against its SHA-256. |
 | `interim/` | no | Weekly CSVs extracted from the archives (3.2 GB) and `samples.parquet`: every sample **with GPS coordinates**. Never versioned or published. |
-| `processed/` | no | `trips.parquet` and `vehicles.parquet` (`make data`): no coordinates. |
+| `processed/` | no | `trips.parquet` and `vehicles.parquet` (`make data`), features, H3 cells, predictions and electrification tables: no coordinates. |
 | `app/` | **yes** (< 5 MB total) | Precomputed artifacts the app reads (step 6.6). |
 
 ## Source and license
@@ -160,6 +160,58 @@ contributions (`shapf_*`); base + contributions = `p50`.
 `excess` (actual − expected), `driving` (mean driving-dynamics contribution) with its standard
 error, and `review` (driving contribution above zero with 95 % confidence).
 
+## Electric replacement (`make evaluate`)
+
+`src/energylens/electrify.py` asks, for each ICE and HEV vehicle with 20+ driving days and 5+
+valid fuel trips (242 vehicles), on what share of its days a reference EV would have
+had enough range, and what it would save. A driving day is the sum of the vehicle's published trip
+distances on a calendar date. A day is covered when its distance fits in the EV's effective
+range: rated range × usable share, divided by the cold factor when that is above 1.
+
+| Assumption | Value | Source |
+|---|--:|---|
+| Reference EV range | 243 km (151 mi) | U.S. EPA via fueleconomy.gov, 2018 Nissan Leaf (the VED EVs are 2013 Leafs) |
+| EV consumption from the wall | 18.6 kWh/100 km (30 kWh/100 mi) | Same |
+| Usable share of the range | 80 % | **Assumption** (buffer and battery ageing) |
+| Gasoline | 2.596 USD/gal | EIA, regular, PADD II Midwest, 2018 average (FRED `GASREGMWA`) |
+| Electricity | 0.150 USD/kWh | U.S. BLS, Average Energy Prices, Detroit area, November 2018 |
+| Gasoline CO2 | 8,887 g/gal | U.S. EPA, tailpipe emissions of a typical passenger vehicle |
+| Grid CO2 | 1,312.6 lb/MWh + 4.88 % losses | U.S. EPA eGRID2018, subregion RFCM (RFC Michigan), total output rate |
+| Suitable / occasional charging | 95 % / 80 % of days | **Assumption** (decision rule) |
+
+All of them are fields of `Assumptions`; the app (step 6.6) changes them and calls `evaluate()`
+on the stored tables, without retraining anything.
+
+- **Cold factor** from VED's three EVs: median kWh/100 km per 5 °C bin over the overall median (bins
+  with 15+ trips), interpolated between bin centres and flat beyond them. It goes from 1.73 at -10
+  to -5 °C to about 0.8 above 20 °C. It scales the EV's energy every day and shortens its range on
+  cold days.
+
+- **Two distance scenarios.** De-identification trimmed the published trips: the paper's mileage
+  (Table I) is 3.60× the published one for ICE and
+  3.58× for HEV. Coverage is computed with distances as published and
+  scaled by that ratio. Both still overstate it: VED only keeps driving inside Ann Arbor, so the
+  long trips that would exhaust a battery are not in the data.
+- **Savings per 1,000 km** depend only on each vehicle's measured median L/100 km and the
+  assumptions; **per year** they also depend on the distance, and VED's observed distance
+  (median 1,850 km/year: only Ann Arbor, only logged days) is a lower bound.
+  `annual_km` replaces it. Purchase, maintenance and charger costs are left out.
+
+Result: the median share of days covered is 100 % in both scenarios; 241 of 242 vehicles are suitable
+with scaled distances (242 with published ones). The rated range that would cover 95 % of days has a
+median of 83 km (90th percentile 127 km). For these personal cars range does not decide; consumption
+does: median savings of 44.1 USD and 129 kg CO2 per 1,000 km for ICE, but 7.7 USD and 5 kg for HEV,
+and on the 2018 Michigan grid an EV would emit more CO2 than 34 of the 77 hybrids. Full table:
+`reports/electrification.md`.
+
+`processed/vehicle_days.parquet`: `veh_id`, `vehicle_type`, `date`, `km` (published), `trips`,
+`oat_c` (mean over the day's trips). `processed/vehicle_fuel.parquet`: ICE/HEV vehicles with
+`fuel_trips` and median `l_100km`. `processed/electrification.parquet`: one row per evaluated
+vehicle: `days`, `span_days`, `km` (scenario), `coverage`, `coverage_published`, `p95_day_km`,
+`range_needed_km`, costs and CO2 per 1,000 km (`fuel_usd_1000km`, `ev_usd_1000km`,
+`co2_fuel_kg_1000km`, `co2_ev_kg_1000km`, `savings_usd_1000km`, `co2_saved_kg_1000km`),
+`km_year`, `savings_usd_year`, `co2_saved_kg_year` and `category`.
+
 ## Privacy
 
 Even after the authors' de-identification, GPS traces are personal data. In this project:
@@ -235,3 +287,5 @@ Contracts live in `src/energylens/schemas.py` (pandera on Polars).
 ## Synthetic data and assumptions
 
 - No synthetic data; `app/demo.parquet` is the template's demo table until step 6.6.
+- The electrification assumptions without a source (usable share of the range, suitability
+  thresholds) are labelled **Assumption** above and editable.

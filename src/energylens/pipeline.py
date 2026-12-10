@@ -64,9 +64,11 @@ def _not_implemented(stage: str) -> None:
 
 def run_features() -> dict[str, object]:
     """Physical features per trip: fuel, electricity, kinetic energy, idle, stops (6.2)."""
-    from energylens import physics
+    from energylens import physics, privacy
 
-    return physics.run()
+    summary = physics.run()
+    summary["h3"] = privacy.run()
+    return summary
 
 
 def run_train() -> None:

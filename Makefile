@@ -31,7 +31,7 @@ requirements: ## Export app requirements.txt from pyproject.toml
 data: ## Download VED (pinned commit, SHA-256), extract and build the trip table
 	$(PY) -m $(PKG) data
 
-features: ## Physical features per trip (fuel, electricity, kinetic energy, idle, stops)
+features: ## Physical features per trip and private H3 aggregates (300 m trim, 5 trips/3 cars)
 	$(PY) -m $(PKG) features
 
 train: ## Train models and baselines

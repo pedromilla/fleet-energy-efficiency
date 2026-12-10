@@ -91,3 +91,32 @@ FEATURES_SCHEMA = pap.DataFrameSchema(
     },
     unique=["veh_id", "trip"],
 )
+
+
+def cells_schema(min_trips: int, min_vehicles: int) -> pap.DataFrameSchema:
+    """Published H3 cells: privacy minimums are part of the contract."""
+    import h3
+
+    valid_cell = pap.Check(
+        lambda data: data.lazyframe.select(
+            pl.col(data.key).map_elements(h3.is_valid_cell, return_dtype=pl.Boolean)
+        ),
+        name="valid_h3_cell",
+    )
+    return pap.DataFrameSchema(
+        {
+            "cell": pap.Column(pl.String, valid_cell, unique=True),
+            "lat": pap.Column(pl.Float64, pap.Check.in_range(-90, 90)),
+            "lon": pap.Column(pl.Float64, pap.Check.in_range(-180, 180)),
+            "trips": pap.Column(pl.Int32, pap.Check.ge(min_trips)),
+            "vehicles": pap.Column(pl.Int32, pap.Check.ge(min_vehicles)),
+            "distance_km": pap.Column(pl.Float64, pap.Check.ge(0)),
+            "time_h": pap.Column(pl.Float64, pap.Check.ge(0)),
+            "speed_kmh": pap.Column(pl.Float64, pap.Check.in_range(0, 250), nullable=True),
+            "idle_share": pap.Column(pl.Float64, pap.Check.in_range(0, 1), nullable=True),
+            "fuel_trips": pap.Column(pl.Int32, nullable=True),
+            "fuel_vehicles": pap.Column(pl.Int32, nullable=True),
+            "fuel_l_100km": pap.Column(pl.Float64, pap.Check.gt(0), nullable=True),
+        },
+        strict=True,
+    )

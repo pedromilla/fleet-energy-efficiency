@@ -141,10 +141,35 @@ without engine signals). Temperature: own 17,835, fleet hour 10,152, fleet day 4
 
 Even after the authors' de-identification, GPS traces are personal data. In this project:
 
-- coordinates exist only in `data/raw/` and `data/interim/` (both git-ignored);
-- `processed/trips.parquet` and every published artifact have no coordinates;
-- step 6.3 trims a further 300 m at the start and end of every trip and aggregates positions into
-  H3 hexagons with at least 5 trips; no individual trace is ever shown.
+- coordinates exist only in `data/raw/` and `data/interim/` (both git-ignored); the trip tables
+  have none;
+- `make features` writes the only spatial table, `processed/h3_cells.parquet`
+  (`src/energylens/privacy.py`):
+  1. **Trim:** the first and last 300 m of every trip are dropped (distance from integrated
+     speed); 32,026 of 32,552 trips keep samples and 88 % of the distance remains.
+  2. **Aggregate:** the remaining samples go into H3 hexagons of resolution 9 (edges about
+     200 m, shorter than the trim, so the cells where trips start and end drop out).
+  3. **Suppress:** a cell is published only with at least **5 trips from at least 3 vehicles**
+     (the spec asks for 5 trips; the vehicle minimum keeps one car's repeated route out); its
+     fuel figure needs the same minimums among trips with a valid fuel target.
+- Result: 925 of 1,078 cells published (99.9 % of the remaining distance), 864 with a fuel
+  figure; the median cell has 357 trips from 74 vehicles. The contract
+  (`schemas.cells_schema`) rejects any cell below the minimums.
+- The table has the H3 index and the hexagon's center, never a sample's position or time; no
+  individual trace is ever shown.
+
+`processed/h3_cells.parquet`: one row per published cell.
+
+| Column | Type | Unit | Description |
+|---|---|---|---|
+| `cell` | str | — | H3 index, resolution 9. |
+| `lat`, `lon` | float | degrees | Center of the hexagon. |
+| `trips`, `vehicles` | int | count | Distinct trips and vehicles with samples in the cell (after trimming). |
+| `distance_km`, `time_h` | float | km, h | Distance and time driven in the cell. |
+| `speed_kmh` | float | km/h | `distance_km / time_h`. |
+| `idle_share` | float | share | Time at 0 km/h. |
+| `fuel_trips`, `fuel_vehicles` | int | count | Trips and vehicles with a valid fuel target in the cell. |
+| `fuel_l_100km` | float | L/100 km | Fuel of those trips in the cell over their distance in the cell (assumed density); null below the minimums. |
 
 ## Data dictionary
 

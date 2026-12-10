@@ -89,8 +89,8 @@ def driving_metrics(samples: pl.LazyFrame, vehicles: pl.DataFrame) -> pl.LazyFra
     )
 
 
-def fuel_metrics(samples: pl.LazyFrame, vehicles: pl.DataFrame) -> pl.LazyFrame:
-    """Fuel mass per trip with the paper's Algorithm 1 and one source per trip."""
+def fuel_steps(samples: pl.LazyFrame, vehicles: pl.DataFrame) -> pl.LazyFrame:
+    """Fuel samples with the paper's Algorithm 1 (one source per trip): rate, dt and grams."""
     disp = vehicles.select("veh_id", "displacement_l").lazy()
     s = samples.select(
         *KEY,
@@ -145,11 +145,21 @@ def fuel_metrics(samples: pl.LazyFrame, vehicles: pl.DataFrame) -> pl.LazyFrame:
         .filter(pl.col("fcr_g_s").is_not_null())
         .sort(*KEY, "timestamp_ms")
         .with_columns(dt=_dt_next())
+        .with_columns(fuel_g=pl.col("fcr_g_s").clip(lower_bound=0) * pl.col("dt"))
     )
-    return s.group_by(KEY).agg(
-        fuel_source=pl.col("source").first(),
-        fuel_g=(pl.col("fcr_g_s").clip(lower_bound=0) * pl.col("dt")).sum(),
-        fuel_time_s=pl.col("dt").sum(),
+    return s.select(*KEY, "timestamp_ms", "source", "fcr_g_s", "dt", "fuel_g")
+
+
+def fuel_metrics(samples: pl.LazyFrame, vehicles: pl.DataFrame) -> pl.LazyFrame:
+    """Fuel mass per trip with the paper's Algorithm 1 and one source per trip."""
+    return (
+        fuel_steps(samples, vehicles)
+        .group_by(KEY)
+        .agg(
+            fuel_source=pl.col("source").first(),
+            fuel_g=pl.col("fuel_g").sum(),
+            fuel_time_s=pl.col("dt").sum(),
+        )
     )
 
 

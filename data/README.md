@@ -74,6 +74,69 @@ Distance integrates speed over time with the trapezoidal rule between consecutiv
 speed value; steps longer than 10 s (0.17 % of steps, logger dropouts) are not integrated and are
 counted in `gaps` (integrating them would add 5 % to the total distance).
 
+## Physical features per trip (`make features`)
+
+`src/energylens/physics.py` computes, for every trip, from the samples:
+
+| Feature | Method |
+|---|---|
+| Fuel (g) | The paper's Algorithm 1 (Section II-C): Fuel Rate when reported, else MAF × (1 + STFT/100 + LTFT/100) / AFR, else MAF estimated as absolute load/100 × air density × displacement × RPM/120. One source per trip, chosen in that order, so engine samples of a MAF trip are never counted twice. Fuel trims average the two banks and are carried forward within the trip. |
+| Battery energy (kWh) | Consumption = −voltage × current (current < 0 when discharging; voltage carried forward between its 5 s samples): gross discharge, regeneration and net energy. |
+| Positive kinetic energy (kJ/km) | Σ ½ m (v²ᵢ₊₁ − v²ᵢ)⁺ per km, m from the generalized weight (class median for the 16 vehicles without it, flagged); speed smoothed over 3 samples because it has 1 km/h resolution. Also `pke_per_km`, the same without mass. |
+| Idle share | Time at 0 km/h over integrated time. |
+| Stops per km | Times the vehicle reached 0 km/h after moving at 10 km/h or more. |
+| Outside temperature (°C) | The vehicle's own mean; otherwise the median of all reporting vehicles in the same hour (`fleet_hour`) or day (`fleet_day`). |
+
+Every signal is integrated over the time to its next sample; steps longer than 10 s are not.
+
+### Constants and assumptions (`src/energylens/constants.py`)
+
+| Value | Source |
+|---|---|
+| Air-fuel ratio 14.08 (E10) | Oh et al. 2020, Section II-C |
+| Air density 1.225 kg/m³ | U.S. Standard Atmosphere 1976, sea level, 15 °C; only for the load-and-RPM method |
+| **Assumption:** E10 density 0.745 kg/L | No official source found; non-official references give 0.73 to 0.76 kg/L. Only turns Fuel Rate (L/h, PHEV trips) into mass and grams into L/100 km for display; fuel mass from MAF does not use it. A density 2 % off scales every L/100 km figure by 2 % and changes no comparison between trips. |
+| Gasoline/E10 lower heating value 112,114–116,090 Btu/gal; electricity 3,414 Btu/kWh | U.S. DOE Alternative Fuels Data Center, Fuel Properties Comparison (GREET 2019); used in step 6.5 |
+
+### Quality flags
+
+| Flag | Condition |
+|---|---|
+| `valid_base` | ≥ 1 km, ≥ 120 s, speed integrated over ≥ 80 % of the duration |
+| `valid_fuel` | `valid_base`, ICE or HEV, fuel signal over ≥ 80 % of the duration, 1 to 40 L/100 km |
+| `valid_elec` | `valid_base`, EV, battery signal over ≥ 80 % of the duration, 5 to 60 kWh/100 km |
+
+PHEVs mix fuel and electricity in the same trip; they are analyzed in step 6.5.
+
+| Type | Trips | `valid_base` | Valid target | Median |
+|---|--:|--:|--:|--:|
+| ICE | 18,936 | 16,429 | 15,275 (fuel) | 10.5 L/100 km (22.4 mpg) |
+| HEV | 9,507 | 6,915 | 6,868 (fuel) | 5.6 L/100 km (42.2 mpg) |
+| PHEV | 3,605 | 3,186 | — | — |
+| EV | 504 | 433 | 426 (electricity) | 14.7 kWh/100 km |
+
+Fuel sources: MAF 26,286 trips, load and RPM 3,079, Fuel Rate 1,357, none 1,830 (EVs and trips
+without engine signals). Temperature: own 17,835, fleet hour 10,152, fleet day 4,565.
+
+### Checks against the paper
+
+- **Temperature:** median mpg of valid ICE and HEV trips with their own temperature is lowest at
+  −10 to −5 °C (25.0) and highest at 15 to 25 °C (30.2), and falls again above 30 °C; the paper
+  finds its minimum at −8 °C and maximum at 20 °C (Fig. 8).
+- **Speed:** ICE consumption falls from 17.8 L/100 km (mean speed 10–20 km/h) to about 8.3 L/100 km
+  (70–80 km/h), the urban-versus-highway pattern of the paper (Section IV-A).
+- **HEV vs ICE:** 42.2 against 22.4 mpg per trip (1.9 times); the paper reports 2.9 times on an
+  urban road near signals, a harder setting for ICE vehicles.
+- **Method bias:** ICE trips estimated from load and RPM have a higher median (12.2 L/100 km) than
+  MAF trips (10.2) at similar speeds. Each vehicle uses one method, so method and vehicle cannot
+  be separated; `fuel_source` is kept as a model input.
+
+`processed/trip_features.parquet` adds to the trip table: `fuel_source`, `fuel_g`,
+`fuel_g_per_km`, `fuel_l_100km`, `fuel_coverage`; `elec_out_kwh`, `elec_regen_kwh`,
+`elec_net_kwh`, `elec_kwh_100km`, `elec_coverage`, `hvac_kw_mean`; `mass_kg`, `weight_imputed`,
+`pke_per_km`, `kinetic_kj_per_km`, `moving_time_s`, `idle_share`, `stops`, `stops_per_km`,
+`speed_coverage`; `oat_c`, `oat_source`; `valid_base`, `valid_fuel`, `valid_elec`.
+
 ## Privacy
 
 Even after the authors' de-identification, GPS traces are personal data. In this project:

@@ -62,9 +62,11 @@ def _not_implemented(stage: str) -> None:
     log.warning("stage '%s' is not implemented in the template", stage)
 
 
-def run_features() -> None:
-    """Build features using past information only."""
-    _not_implemented("features")
+def run_features() -> dict[str, object]:
+    """Physical features per trip: fuel, electricity, kinetic energy, idle, stops (6.2)."""
+    from energylens import physics
+
+    return physics.run()
 
 
 def run_train() -> None:

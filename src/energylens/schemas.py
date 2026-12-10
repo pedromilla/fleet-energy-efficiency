@@ -59,3 +59,35 @@ TRIPS_SCHEMA = pap.DataFrameSchema(
     unique=["veh_id", "trip"],
     strict=True,
 )
+
+_SHARE = pap.Check.in_range(0, 1)
+_NONNEG = pap.Check.ge(0)
+
+FEATURES_SCHEMA = pap.DataFrameSchema(
+    {
+        "veh_id": pap.Column(pl.Int32),
+        "trip": pap.Column(pl.Int32),
+        "distance_km": pap.Column(pl.Float64, _NONNEG, nullable=True),
+        "fuel_source": pap.Column(
+            pl.String, pap.Check.isin(["fuel_rate", "maf", "load_rpm"]), nullable=True
+        ),
+        "fuel_g": pap.Column(pl.Float64, _NONNEG, nullable=True),
+        "elec_out_kwh": pap.Column(pl.Float64, _NONNEG, nullable=True),
+        "elec_regen_kwh": pap.Column(pl.Float64, _NONNEG, nullable=True),
+        "pke_per_km": pap.Column(pl.Float64, _NONNEG, nullable=True),
+        "kinetic_kj_per_km": pap.Column(pl.Float64, _NONNEG, nullable=True),
+        "idle_share": pap.Column(pl.Float64, _SHARE, nullable=True),
+        "stops_per_km": pap.Column(pl.Float64, _NONNEG, nullable=True),
+        "speed_coverage": pap.Column(pl.Float64, pap.Check.in_range(0, 1.0001), nullable=True),
+        "fuel_coverage": pap.Column(pl.Float64, pap.Check.in_range(0, 1.0001), nullable=True),
+        "elec_coverage": pap.Column(pl.Float64, pap.Check.in_range(0, 1.0001), nullable=True),
+        "oat_c": pap.Column(pl.Float32, pap.Check.in_range(-40, 60), nullable=True),
+        "oat_source": pap.Column(
+            pl.String, pap.Check.isin(["own", "fleet_hour", "fleet_day"]), nullable=True
+        ),
+        "valid_base": pap.Column(pl.Boolean),
+        "valid_fuel": pap.Column(pl.Boolean),
+        "valid_elec": pap.Column(pl.Boolean),
+    },
+    unique=["veh_id", "trip"],
+)

@@ -77,10 +77,10 @@ GLOSSARY = """- **L/100 km:** litros de combustible por cada 100 km; menos es me
 - **Autonomía nominal:** kilómetros que recorre un eléctrico con la batería llena según la EPA.
 - **Factor de emisión de la red:** CO2 que emite la generación eléctrica por cada MWh."""
 
-MAP = """Cada hexágono es una zona de Ann Arbor con al menos 5 viajes de 3 autos distintos. El color
-compara la zona con la mediana de todas: **verde petróleo** por debajo, **gris** cerca de la
-mediana y **cobre** por encima. Los extremos se recortan en los percentiles 5 y 95 para que un
-valor raro no apague el resto.
+MAP = """Cada hexágono es una zona de Ann Arbor con al menos 5 viajes de 3 autos distintos. El color va
+de **crema** (valores bajos) a **ciruela oscuro** (altos), pasando por naranjo. Los extremos se
+recortan en los percentiles 5 y 95 para que un valor raro no apague el resto; la leyenda muestra
+esos dos valores y la mediana.
 
 **Para qué sirve:** ver si el consumo alto se concentra en zonas lentas o con mucho ralentí o en
 vías rápidas. Una ruta que pasa por zonas cobre consume más sin que el conductor tenga la culpa;
@@ -170,3 +170,34 @@ def results_text(m: dict) -> str:
   {num(conf["margin"], decimals=2)} L/100 km calibrado en julio y agosto, contiene el
   {pct(t["lightgbm_conformal"]["coverage_80"])}. Ese ajuste se agregó después de ver el resultado
   de prueba; se informan las dos cifras."""
+
+
+# Three short reading tips per section, shown next to the chart (the full texts above stay one
+# click away, under «Más detalle»).
+TIPS = {
+    "map": [
+        "Cada hexágono es una zona con 5 o más viajes de 3 o más autos.",
+        "Más oscuro, más alto el valor; pasa el cursor para ver la cifra.",
+        "Compara consumo con velocidad y ralentí: las zonas lentas suelen gastar más.",
+    ],
+    "trip": [
+        "Parte del consumo promedio de la flota y suma lo que aporta cada factor.",
+        "Cobre sube el consumo esperado; petróleo lo baja.",
+        "La última barra es lo que el viaje consumió de verdad.",
+    ],
+    "coaching": [
+        "Cada punto es un auto: cuánto suma su forma de manejar al consumo.",
+        "En cobre, los que tienen el intervalo entero sobre cero: evidencia clara.",
+        "Conviene empezar por los que hacen más viajes.",
+    ],
+    "ev": [
+        "Cada burbuja es un auto; su tamaño, los km que recorre al año.",
+        "A la izquierda de la línea punteada, el eléctrico cubre sus días: es apto.",
+        "Más arriba, más ahorro (o CO2 evitado); bajo cero, el eléctrico empeora.",
+    ],
+    "results": [
+        "Más corta es mejor: es el error medio por viaje en L/100 km.",
+        "Cobre es el modelo de este proyecto; gris, los métodos simples.",
+        "Arriba, viajes futuros de autos conocidos; abajo, autos nunca vistos.",
+    ],
+}

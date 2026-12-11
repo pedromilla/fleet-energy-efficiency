@@ -5,12 +5,14 @@ Light module (numpy, polars, plotly and pydeck): no model is trained or loaded h
 
 from __future__ import annotations
 
+import textwrap
+
 import numpy as np
 import plotly.graph_objects as go
 import polars as pl
 
 from energylens.fmt import num, pct
-from energylens.viz import CHART, CONTEXT_GRAY, PALETTE, apply_theme
+from energylens.viz import BRASA, CHART, CONTEXT_GRAY, PALETTE, apply_theme, brasa_scale
 
 CENTER = {"lat": 42.273, "lon": -83.735}  # Ann Arbor, mean of the published cell centres
 GROUP_LABEL = {
@@ -54,8 +56,9 @@ EV_METRICS = {
     "co2_saved_kg_year": "CO2 evitado (kg/año)",
     "co2_saved_kg_1000km": "CO2 evitado (kg por 1.000 km)",
 }
-# Diverging scale around the median: petrol below, light gray-green near it, copper above.
-LOW, MID, HIGH = PALETTE["secondary"], PALETTE["surface_alt"], PALETTE["accent"]
+# Zone maps use the Brasa heat ramp (sequential: none of these metrics has a meaningful centre),
+# with opaque cells so the colour reads over the street map.
+MAP_ALPHA = 217  # 0.85
 
 
 def _rgb(hex_color: str) -> np.ndarray:
@@ -72,27 +75,32 @@ def map_value_text(metric: str, value: float | None) -> str:
     return num(value, decimals=1)
 
 
-def diverging(values: np.ndarray) -> tuple[np.ndarray, float, float, float]:
-    """Position in [-1, 1] around the median, clipped at the 5th and 95th percentiles."""
+def scale(values: np.ndarray) -> tuple[np.ndarray, float, float, float]:
+    """Position in [0, 1] between the 5th and 95th percentiles (clipped), and those bounds.
+
+    Clipping keeps a rare value from washing out the rest; the median goes in the legend.
+    """
     finite = values[np.isfinite(values)]
     lo, mid, hi = np.percentile(finite, [5, 50, 95])
-    t = np.where(
-        values >= mid, (values - mid) / max(hi - mid, 1e-9), (values - mid) / max(mid - lo, 1e-9)
-    )
-    return np.clip(t, -1, 1), float(lo), float(mid), float(hi)
+    return np.clip((values - lo) / max(hi - lo, 1e-9), 0, 1), float(lo), float(mid), float(hi)
 
 
-def map_colors(values: np.ndarray, alpha: int = 190) -> list[list[int]]:
-    t, *_ = diverging(values)
-    low, mid, high = _rgb(LOW), _rgb(MID), _rgb(HIGH)
-    out = []
-    for x in t:
-        if not np.isfinite(x):
-            out.append([*_rgb(CONTEXT_GRAY).astype(int).tolist(), 90])
-            continue
-        c = mid + (high - mid) * x if x >= 0 else mid + (low - mid) * (-x)
-        out.append([*np.round(c).astype(int).tolist(), alpha])
-    return out
+def brasa_rgb(t: float) -> np.ndarray:
+    """Colour at position t in [0, 1] of the Brasa ramp, interpolated in sRGB between stops."""
+    x = t * (len(BRASA) - 1)
+    i = min(int(x), len(BRASA) - 2)
+    a, b = _rgb(BRASA[i]), _rgb(BRASA[i + 1])
+    return a + (b - a) * (x - i)
+
+
+def map_colors(values: np.ndarray, alpha: int = MAP_ALPHA) -> list[list[int]]:
+    t, *_ = scale(values)
+    return [
+        [*np.round(brasa_rgb(x)).astype(int).tolist(), alpha]
+        if np.isfinite(x)
+        else [*_rgb(CONTEXT_GRAY).astype(int).tolist(), 90]
+        for x in t
+    ]
 
 
 def map_records(cells: pl.DataFrame, metric: str) -> list[dict]:
@@ -122,7 +130,7 @@ def map_deck(cells: pl.DataFrame, metric: str = "fuel_l_100km"):
         data=map_records(cells, metric),
         get_hexagon="cell",
         get_fill_color="color",
-        get_line_color=[255, 255, 255, 140],
+        get_line_color=[255, 255, 255, 200],
         line_width_min_pixels=0.5,
         extruded=False,
         pickable=True,
@@ -147,14 +155,16 @@ def map_deck(cells: pl.DataFrame, metric: str = "fuel_l_100km"):
 
 
 def map_legend(cells: pl.DataFrame, metric: str) -> str:
-    """HTML legend for the pydeck map (pydeck draws none)."""
-    _, lo, mid, hi = diverging(cells[metric].cast(pl.Float64).to_numpy())
-    swatch = '<span style="display:inline-block;width:14px;height:14px;background:{};border-radius:2px;vertical-align:middle;margin:0 4px 0 10px"></span>'
+    """HTML legend for the pydeck map (pydeck draws none): the ramp and three labelled values."""
+    _, lo, mid, hi = scale(cells[metric].cast(pl.Float64).to_numpy())
+    ramp = ", ".join(BRASA)
     return (
-        f"<span style='font-size:0.95rem'>{MAP_METRICS[metric]}:"
-        f"{swatch.format(LOW)}{map_value_text(metric, lo)} o menos"
-        f"{swatch.format(MID)}mediana {map_value_text(metric, mid)}"
-        f"{swatch.format(HIGH)}{map_value_text(metric, hi)} o más</span>"
+        "<div style='max-width:420px;font-size:0.95rem'>"
+        f"<div style='height:12px;border-radius:3px;background:linear-gradient(90deg, {ramp})'>"
+        "</div><div style='display:flex;justify-content:space-between;margin-top:2px'>"
+        f"<span>{map_value_text(metric, lo)} o menos</span>"
+        f"<span>mediana {map_value_text(metric, mid)}</span>"
+        f"<span>{map_value_text(metric, hi)} o más</span></div></div>"
     )
 
 
@@ -175,7 +185,7 @@ def map_figure(cells: pl.DataFrame, metric: str = "fuel_l_100km") -> go.Figure:
         )
     ]
     d = cells.filter(pl.col(metric).is_not_null())
-    _, lo, mid, hi = diverging(d[metric].cast(pl.Float64).to_numpy())
+    _, lo, _, hi = scale(d[metric].cast(pl.Float64).to_numpy())
     fig = go.Figure(
         go.Choroplethmap(
             geojson={"type": "FeatureCollection", "features": feats},
@@ -183,9 +193,8 @@ def map_figure(cells: pl.DataFrame, metric: str = "fuel_l_100km") -> go.Figure:
             z=d[metric].to_list(),
             zmin=lo,
             zmax=hi,
-            zmid=mid,
-            colorscale=[[0, LOW], [0.5, MID], [1, HIGH]],
-            marker={"opacity": 0.75, "line": {"width": 0.3, "color": "white"}},
+            colorscale=brasa_scale(),
+            marker={"opacity": 0.85, "line": {"width": 0.3, "color": "white"}},
             colorbar={"title": {"text": MAP_METRICS[metric]}, "thickness": 14},
             customdata=np.stack([d["trips"].to_numpy(), d["vehicles"].to_numpy()], axis=1),
             hovertemplate="%{z:.1f}<br>%{customdata[0]} viajes de %{customdata[1]} autos<extra></extra>",
@@ -201,8 +210,19 @@ def map_figure(cells: pl.DataFrame, metric: str = "fuel_l_100km") -> go.Figure:
     return fig
 
 
+EXPECTED = "Esperado para este viaje"
+
+
+def _wrap(label: str, width: int = 22) -> str:
+    """Break a category label into short lines so it never rotates on a phone."""
+    return "<br>".join(textwrap.wrap(label, width))
+
+
 def waterfall_figure(trip: dict, by: str = "group", top: int = 6) -> go.Figure:
-    """V2: expected (fleet) -> contributions -> expected for this trip, against the actual."""
+    """V2: expected (fleet) -> contributions -> expected for this trip, against the actual.
+
+    Horizontal, so the factor names read on one line even on a phone.
+    """
     if by == "group":
         parts = [(GROUP_LABEL[g], trip[f"shap_{g}"]) for g in GROUP_LABEL]
     else:
@@ -211,12 +231,13 @@ def waterfall_figure(trip: dict, by: str = "group", top: int = 6) -> go.Figure:
             key=lambda kv: -abs(kv[1]),
         )
         parts = [*feats[:top], ("Resto de variables", sum(v for _, v in feats[top:]))]
-    x = ["Promedio de la flota", *[p for p, _ in parts], "Esperado para este viaje"]
+    y = [_wrap(s) for s in ("Promedio de la flota", *[p for p, _ in parts], EXPECTED)]
     fig = go.Figure(
         go.Waterfall(
-            x=x,
+            orientation="h",
+            y=y,
             measure=["absolute", *["relative"] * len(parts), "total"],
-            y=[trip["shap_base"], *[v for _, v in parts], 0],
+            x=[trip["shap_base"], *[v for _, v in parts], 0],
             increasing={"marker": {"color": PALETTE["accent"]}},
             decreasing={"marker": {"color": PALETTE["secondary"]}},
             totals={"marker": {"color": CONTEXT_GRAY}},
@@ -229,14 +250,14 @@ def waterfall_figure(trip: dict, by: str = "group", top: int = 6) -> go.Figure:
             textposition=["inside", *["outside"] * len(parts), "inside"],
             insidetextfont={"color": "white"},
             insidetextanchor="middle",
-            hovertemplate="%{x}: %{text} L/100 km<extra></extra>",
+            hovertemplate="%{text} L/100 km<extra></extra>",
             showlegend=False,
         )
     )
     fig.add_scatter(
-        x=["Esperado para este viaje"],
-        y=[trip["p50"]],
-        error_y={
+        y=[_wrap(EXPECTED)],
+        x=[trip["p50"]],
+        error_x={
             "type": "data",
             "array": [trip["p90"] - trip["p50"]],
             "arrayminus": [trip["p50"] - trip["p10"]],
@@ -250,25 +271,27 @@ def waterfall_figure(trip: dict, by: str = "group", top: int = 6) -> go.Figure:
         hovertemplate=f"Rango probable: {num(trip['p10'], decimals=1)} a {num(trip['p90'], decimals=1)}<extra></extra>",
     )
     fig.add_bar(
-        x=["Real"],
-        y=[trip["fuel_l_100km"]],
+        orientation="h",
+        y=["Real"],
+        x=[trip["fuel_l_100km"]],
         marker={"color": PALETTE["emphasis"]},
         text=[num(trip["fuel_l_100km"], decimals=1)],
         textposition="outside",
         name="Consumo real",
-        hovertemplate="Real: %{y:.1f} L/100 km<extra></extra>",
+        hovertemplate="Real: %{x:.1f} L/100 km<extra></extra>",
     )
     gap = trip["fuel_l_100km"] - trip["p50"]
     fig.update_layout(
         title=f"Viaje {trip['trip_id']}: esperado {num(trip['p50'], decimals=1)} L/100 km, "
         f"real {num(trip['fuel_l_100km'], decimals=1)} ({_signed(gap)})",
-        yaxis_title="L/100 km",
+        xaxis_title="L/100 km",
         height=500,
         legend={"orientation": "h", "y": -0.18},
-        bargap=0.35,
+        bargap=0.3,
     )
-    top_y = max(trip["shap_base"], trip["p90"], trip["fuel_l_100km"]) * 1.15
-    fig.update_yaxes(range=[0, top_y])
+    top_x = max(trip["shap_base"], trip["p90"], trip["fuel_l_100km"]) * 1.18
+    fig.update_xaxes(range=[0, top_x])
+    fig.update_yaxes(autorange="reversed", automargin=True)
     return apply_theme(fig)
 
 
@@ -307,8 +330,8 @@ def coaching_figure(vehicles: pl.DataFrame, n: int = 20) -> go.Figure:
     k = int(d["review"].sum())
     fig.update_layout(
         title=f"Los {n} autos cuyo manejo más suma al consumo: {k} con evidencia clara (cobre)",
-        xaxis_title="Aporte medio del manejo al consumo (L/100 km), con intervalo del 95 %",
-        height=max(380, 26 * n + 120),
+        xaxis_title="Aporte del manejo (L/100 km)",
+        height=24 * n + 100,
         showlegend=False,
     )
     apply_theme(fig)
@@ -362,10 +385,10 @@ def ev_bubbles(v: pl.DataFrame, ev_range_km: float, metric: str = "savings_usd_y
     ok = int((v["range_needed_km"] <= ev_range_km).sum())
     fig.update_layout(
         title=f"{ok} de {v.height} autos caben en la autonomía del EV el 95 % de sus días",
-        xaxis_title="Autonomía nominal que necesitaría para cubrir el 95 % de sus días (km)",
+        xaxis_title="Autonomía necesaria (km)",
         yaxis_title=EV_METRICS[metric],
         height=520,
-        legend={"orientation": "h", "y": -0.2, "title": {"text": "Tamaño: km por año · "}},
+        legend={"orientation": "h", "y": -0.2},
     )
     fig.update_xaxes(rangemode="tozero")
     return apply_theme(fig)
@@ -385,12 +408,12 @@ def results_figure(m: dict) -> go.Figure:
 
     blocks = (
         (
-            "Viajes futuros de autos conocidos (sep a nov 2018)",
+            "Autos ya vistos: viajes futuros",
             m["model"]["test"],
             ("lightgbm", "vehicle_average", "linear"),
         ),
         (
-            "Autos nunca vistos (validación cruzada por auto)",
+            "Autos nunca vistos",
             m["model"]["cv"],
             ("lightgbm", "type_average", "linear"),
         ),
@@ -401,7 +424,7 @@ def results_figure(m: dict) -> go.Figure:
     for row, (_, block, keys) in enumerate(blocks, start=1):
         keys = keys[::-1]
         fig.add_bar(
-            y=[MODEL_LABEL[k] for k in keys],
+            y=[_wrap(MODEL_LABEL[k], 20) for k in keys],
             x=[block[k]["mae"] for k in keys],
             orientation="h",
             marker={
@@ -415,11 +438,9 @@ def results_figure(m: dict) -> go.Figure:
             col=1,
         )
     lgbm, avg = m["model"]["test"]["lightgbm"]["mae"], m["model"]["test"]["vehicle_average"]["mae"]
-    top = max(max(b[1][k]["mae"] for k in b[2]) for b in blocks) * 1.2
+    top = max(max(b[1][k]["mae"] for k in b[2]) for b in blocks) * 1.3
     fig.update_xaxes(range=[0, top])
-    fig.update_xaxes(
-        title_text="Error absoluto medio por viaje (L/100 km; menos es mejor)", row=2, col=1
-    )
+    fig.update_xaxes(title_text="Error medio (L/100 km)", row=2, col=1)
     fig.update_layout(
         title=f"Error por viaje: {num(lgbm, decimals=2)} L/100 km frente a {num(avg, decimals=2)} "
         "del promedio del propio auto",

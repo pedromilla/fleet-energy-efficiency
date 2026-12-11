@@ -1,7 +1,7 @@
 {
   "assumptions": {
-    "ev_range_km": 243.01094400000002,
-    "ev_kwh_per_100km": 18.64113576712002,
+    "ev_range_km": 243.010944,
+    "ev_kwh_per_100km": 18.641136,
     "usable_share": 0.8,
     "gasoline_usd_per_gal": 2.596,
     "electricity_usd_per_kwh": 0.15,
@@ -14,56 +14,56 @@
     "annual_km": null
   },
   "distance_scale": {
-    "ICE": 3.6017455162170604,
-    "HEV": 3.5811400137916016,
-    "PHEV": 3.5419969386818995,
-    "EV": 3.2445405040780066
+    "ICE": 3.601746,
+    "HEV": 3.58114,
+    "PHEV": 3.541997,
+    "EV": 3.244541
   },
   "ev_curve": [
     {
       "bin": -10.0,
       "trips": 20,
-      "factor": 1.7342109135893147
+      "factor": 1.734211
     },
     {
       "bin": -5.0,
       "trips": 39,
-      "factor": 1.4979245224067592
+      "factor": 1.497925
     },
     {
       "bin": 0.0,
       "trips": 87,
-      "factor": 1.1950329491176273
+      "factor": 1.195033
     },
     {
       "bin": 5.0,
       "trips": 61,
-      "factor": 0.9638499001630146
+      "factor": 0.96385
     },
     {
       "bin": 10.0,
       "trips": 39,
-      "factor": 0.888304634048412
+      "factor": 0.888305
     },
     {
       "bin": 15.0,
       "trips": 47,
-      "factor": 0.9531662922374751
+      "factor": 0.953166
     },
     {
       "bin": 20.0,
       "trips": 58,
-      "factor": 0.8094571070891926
+      "factor": 0.809457
     },
     {
       "bin": 25.0,
       "trips": 51,
-      "factor": 0.8575071629973616
+      "factor": 0.857507
     },
     {
       "bin": 30.0,
       "trips": 18,
-      "factor": 0.8378190841073968
+      "factor": 0.837819
     }
   ],
   "scaled": {
@@ -71,40 +71,40 @@
     "by_category": {
       "occasional_charging": {
         "vehicles": 1,
-        "savings_usd_year": 249.93581303345886,
-        "co2_saved_t_year": 0.6576222144050902
+        "savings_usd_year": 249.935813,
+        "co2_saved_t_year": 0.657622
       },
       "suitable": {
         "vehicles": 241,
-        "savings_usd_year": 17293.939559948252,
-        "co2_saved_t_year": 46.2409380647813
+        "savings_usd_year": 17293.93956,
+        "co2_saved_t_year": 46.240938
       }
     },
     "coverage_median": 1.0,
     "coverage_published_median": 1.0,
-    "suitable_savings_median_usd_year": 52.26600625567271,
-    "km_year_median": 1849.5119291793944,
-    "p95_day_km_median": 53.90398793989523,
+    "suitable_savings_median_usd_year": 52.266006,
+    "km_year_median": 1849.511929,
+    "p95_day_km_median": 53.903988,
     "co2_worse_with_ev": 34,
-    "range_needed_km_median": 82.60556572768402,
-    "range_needed_km_p90": 126.56040347102255,
-    "savings_median_usd_1000km": 30.81571842041189,
-    "co2_saved_median_kg_1000km": 83.67192324403052,
+    "range_needed_km_median": 82.605566,
+    "range_needed_km_p90": 126.560403,
+    "savings_median_usd_1000km": 30.815718,
+    "co2_saved_median_kg_1000km": 83.671923,
     "by_type": {
       "HEV": {
         "vehicles": 77,
         "suitable": 77,
-        "savings_median_usd_year": 12.849500562327444,
-        "savings_median_usd_1000km": 7.6878777131918845,
-        "co2_saved_median_kg_1000km": 5.148824485396233,
+        "savings_median_usd_year": 12.849501,
+        "savings_median_usd_1000km": 7.687878,
+        "co2_saved_median_kg_1000km": 5.148824,
         "co2_worse_with_ev": 34
       },
       "ICE": {
         "vehicles": 165,
         "suitable": 164,
-        "savings_median_usd_year": 66.41319684107033,
-        "savings_median_usd_1000km": 44.05518594453616,
-        "co2_saved_median_kg_1000km": 129.43575648029795,
+        "savings_median_usd_year": 66.413197,
+        "savings_median_usd_1000km": 44.055186,
+        "co2_saved_median_kg_1000km": 129.435756,
         "co2_worse_with_ev": 0
       }
     }
@@ -114,36 +114,36 @@
     "by_category": {
       "suitable": {
         "vehicles": 242,
-        "savings_usd_year": 4873.665287629912,
-        "co2_saved_t_year": 13.023657954780846
+        "savings_usd_year": 4873.665288,
+        "co2_saved_t_year": 13.023658
       }
     },
     "coverage_median": 1.0,
     "coverage_published_median": 1.0,
-    "suitable_savings_median_usd_year": 14.524080298198196,
-    "km_year_median": 514.9905149881378,
-    "p95_day_km_median": 15.043118055555556,
+    "suitable_savings_median_usd_year": 14.52408,
+    "km_year_median": 514.990515,
+    "p95_day_km_median": 15.043118,
     "co2_worse_with_ev": 34,
-    "range_needed_km_median": 22.977932845449125,
-    "range_needed_km_p90": 35.138630117307635,
-    "savings_median_usd_1000km": 30.815718420411883,
-    "co2_saved_median_kg_1000km": 83.67192324403052,
+    "range_needed_km_median": 22.977933,
+    "range_needed_km_p90": 35.13863,
+    "savings_median_usd_1000km": 30.815718,
+    "co2_saved_median_kg_1000km": 83.671923,
     "by_type": {
-      "ICE": {
-        "vehicles": 165,
-        "suitable": 165,
-        "savings_median_usd_year": 18.439169714251378,
-        "savings_median_usd_1000km": 44.05518594453616,
-        "co2_saved_median_kg_1000km": 129.43575648029795,
-        "co2_worse_with_ev": 0
-      },
       "HEV": {
         "vehicles": 77,
         "suitable": 77,
-        "savings_median_usd_year": 3.58810337290409,
-        "savings_median_usd_1000km": 7.687877713191892,
-        "co2_saved_median_kg_1000km": 5.148824485396233,
+        "savings_median_usd_year": 3.588103,
+        "savings_median_usd_1000km": 7.687878,
+        "co2_saved_median_kg_1000km": 5.148824,
         "co2_worse_with_ev": 34
+      },
+      "ICE": {
+        "vehicles": 165,
+        "suitable": 165,
+        "savings_median_usd_year": 18.43917,
+        "savings_median_usd_1000km": 44.055186,
+        "co2_saved_median_kg_1000km": 129.435756,
+        "co2_worse_with_ev": 0
       }
     }
   }

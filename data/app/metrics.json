@@ -1,0 +1,298 @@
+{
+ "data": {
+  "vehicles": 384,
+  "by_type": {
+   "EV": 3,
+   "HEV": 93,
+   "ICE": 264,
+   "PHEV": 24
+  },
+  "trips": 32552,
+  "km": 167954.40053061626,
+  "first_day": "2017-11-01",
+  "last_day": "2018-11-10"
+ },
+ "model": {
+  "train_trips": 18986,
+  "train_vehicles": 338,
+  "test_trips": 3157,
+  "test_vehicles": 201,
+  "test_from": "2018-09-01",
+  "cv": {
+   "lightgbm": {
+    "mae": 1.191512509227497,
+    "mape": 0.13217614603268302,
+    "pinball": 0.38993137885340384,
+    "coverage_80": 0.6334140945960182,
+    "width_80": 2.6521844889709
+   },
+   "linear": {
+    "mae": 2.294092906098742,
+    "mape": 0.25310045235472906,
+    "pinball": 0.7542068304552378,
+    "coverage_80": 0.7976403665859054,
+    "width_80": 7.166679109838222
+   },
+   "type_average": {
+    "mae": 2.3243653038400116,
+    "mape": 0.25567763866915255,
+    "pinball": 0.741179587114367,
+    "coverage_80": 0.7989571263035922,
+    "width_80": 6.980044641122707
+   }
+  },
+  "test": {
+   "lightgbm": {
+    "mae": 0.8757541693223767,
+    "mape": 0.10935699145087609,
+    "pinball": 0.2804108558717848,
+    "coverage_80": 0.7412100095026924,
+    "width_80": 2.589127194764715
+   },
+   "lightgbm_conformal": {
+    "mae": 0.8757541693223767,
+    "mape": 0.10935699145087609,
+    "pinball": 0.2803710201563769,
+    "coverage_80": 0.8492239467849224,
+    "width_80": 3.202680080156544
+   },
+   "vehicle_average": {
+    "mae": 1.416152463513939,
+    "mape": 0.16961414811348827,
+    "pinball": 0.45826629513856515,
+    "coverage_80": 0.7982261640798226,
+    "width_80": 4.325983185469853
+   },
+   "linear": {
+    "mae": 2.0347386219036445,
+    "mape": 0.24832360134442502,
+    "pinball": 0.6681121892814095,
+    "coverage_80": 0.8384542286981311,
+    "width_80": 7.172230119491208
+   }
+  },
+  "comparisons": {
+   "vehicle_average": {
+    "difference": -0.5403982941915625,
+    "ci_low": -0.6315875286486592,
+    "ci_high": -0.45732819988437573
+   },
+   "linear": {
+    "difference": -1.158984452581268,
+    "ci_low": -1.3495892902345785,
+    "ci_high": -0.970325650780975
+   }
+  },
+  "conformal": {
+   "margin": 0.30677644269591425,
+   "calibration_trips": 2902,
+   "calibration_coverage_raw": 0.6802205375603032
+  },
+  "shap_groups": {
+   "route_traffic": 0.876405050944825,
+   "weather_time": 0.31243893133740297,
+   "driving": 0.8565374036641202,
+   "vehicle": 2.0087790304341384
+  },
+  "base_value": 9.541693166567597,
+  "vehicles_ranked": 158,
+  "vehicles_review": 39
+ },
+ "electrification": {
+  "assumptions": {
+   "ev_range_km": 243.010944,
+   "ev_kwh_per_100km": 18.641136,
+   "usable_share": 0.8,
+   "gasoline_usd_per_gal": 2.596,
+   "electricity_usd_per_kwh": 0.15,
+   "gasoline_co2_g_per_gal": 8887,
+   "grid_co2_lb_per_mwh": 1312.6,
+   "grid_loss": 0.0488,
+   "suitable_share": 0.95,
+   "occasional_share": 0.8,
+   "scaled_distances": true,
+   "annual_km": null
+  },
+  "distance_scale": {
+   "ICE": 3.601746,
+   "HEV": 3.58114,
+   "PHEV": 3.541997,
+   "EV": 3.244541
+  },
+  "ev_curve": [
+   {
+    "bin": -10.0,
+    "trips": 20,
+    "factor": 1.734211
+   },
+   {
+    "bin": -5.0,
+    "trips": 39,
+    "factor": 1.497925
+   },
+   {
+    "bin": 0.0,
+    "trips": 87,
+    "factor": 1.195033
+   },
+   {
+    "bin": 5.0,
+    "trips": 61,
+    "factor": 0.96385
+   },
+   {
+    "bin": 10.0,
+    "trips": 39,
+    "factor": 0.888305
+   },
+   {
+    "bin": 15.0,
+    "trips": 47,
+    "factor": 0.953166
+   },
+   {
+    "bin": 20.0,
+    "trips": 58,
+    "factor": 0.809457
+   },
+   {
+    "bin": 25.0,
+    "trips": 51,
+    "factor": 0.857507
+   },
+   {
+    "bin": 30.0,
+    "trips": 18,
+    "factor": 0.837819
+   }
+  ],
+  "scaled": {
+   "vehicles": 242,
+   "by_category": {
+    "occasional_charging": {
+     "vehicles": 1,
+     "savings_usd_year": 249.935813,
+     "co2_saved_t_year": 0.657622
+    },
+    "suitable": {
+     "vehicles": 241,
+     "savings_usd_year": 17293.93956,
+     "co2_saved_t_year": 46.240938
+    }
+   },
+   "coverage_median": 1.0,
+   "coverage_published_median": 1.0,
+   "suitable_savings_median_usd_year": 52.266006,
+   "km_year_median": 1849.511929,
+   "p95_day_km_median": 53.903988,
+   "co2_worse_with_ev": 34,
+   "range_needed_km_median": 82.605566,
+   "range_needed_km_p90": 126.560403,
+   "savings_median_usd_1000km": 30.815718,
+   "co2_saved_median_kg_1000km": 83.671923,
+   "by_type": {
+    "HEV": {
+     "vehicles": 77,
+     "suitable": 77,
+     "savings_median_usd_year": 12.849501,
+     "savings_median_usd_1000km": 7.687878,
+     "co2_saved_median_kg_1000km": 5.148824,
+     "co2_worse_with_ev": 34
+    },
+    "ICE": {
+     "vehicles": 165,
+     "suitable": 164,
+     "savings_median_usd_year": 66.413197,
+     "savings_median_usd_1000km": 44.055186,
+     "co2_saved_median_kg_1000km": 129.435756,
+     "co2_worse_with_ev": 0
+    }
+   }
+  },
+  "published": {
+   "vehicles": 242,
+   "by_category": {
+    "suitable": {
+     "vehicles": 242,
+     "savings_usd_year": 4873.665288,
+     "co2_saved_t_year": 13.023658
+    }
+   },
+   "coverage_median": 1.0,
+   "coverage_published_median": 1.0,
+   "suitable_savings_median_usd_year": 14.52408,
+   "km_year_median": 514.990515,
+   "p95_day_km_median": 15.043118,
+   "co2_worse_with_ev": 34,
+   "range_needed_km_median": 22.977933,
+   "range_needed_km_p90": 35.13863,
+   "savings_median_usd_1000km": 30.815718,
+   "co2_saved_median_kg_1000km": 83.671923,
+   "by_type": {
+    "HEV": {
+     "vehicles": 77,
+     "suitable": 77,
+     "savings_median_usd_year": 3.588103,
+     "savings_median_usd_1000km": 7.687878,
+     "co2_saved_median_kg_1000km": 5.148824,
+     "co2_worse_with_ev": 34
+    },
+    "ICE": {
+     "vehicles": 165,
+     "suitable": 165,
+     "savings_median_usd_year": 18.43917,
+     "savings_median_usd_1000km": 44.055186,
+     "co2_saved_median_kg_1000km": 129.435756,
+     "co2_worse_with_ev": 0
+    }
+   }
+  }
+ },
+ "privacy": {
+  "trim_m": 300.0,
+  "h3_resolution": 9,
+  "min_trips": 5,
+  "min_vehicles": 3,
+  "cells": 925,
+  "cells_with_fuel": 864
+ },
+ "groups": {
+  "route_traffic": [
+   "distance_km",
+   "speed_mean_kmh",
+   "stops_per_km",
+   "idle_share"
+  ],
+  "weather_time": [
+   "oat_c",
+   "hour",
+   "weekday"
+  ],
+  "driving": [
+   "kinetic_kj_per_km",
+   "pke_per_km",
+   "speed_max_kmh"
+  ],
+  "vehicle": [
+   "vehicle_type",
+   "vehicle_class",
+   "mass_kg",
+   "displacement_l",
+   "fuel_source"
+  ]
+ },
+ "defaults": {
+  "ev_range_km": 243.01094400000002,
+  "ev_kwh_per_100km": 18.64113576712002,
+  "usable_share": 0.8,
+  "gasoline_usd_per_gal": 2.596,
+  "electricity_usd_per_kwh": 0.15,
+  "gasoline_co2_g_per_gal": 8887,
+  "grid_co2_lb_per_mwh": 1312.6,
+  "grid_loss": 0.0488,
+  "suitable_share": 0.95,
+  "occasional_share": 0.8,
+  "scaled_distances": true,
+  "annual_km": null
+ }
+}

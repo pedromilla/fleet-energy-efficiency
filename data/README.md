@@ -7,7 +7,7 @@
 | `raw/` | no | The four VED files as downloaded (about 176 MB), each checked against its SHA-256. |
 | `interim/` | no | Weekly CSVs extracted from the archives (3.2 GB) and `samples.parquet`: every sample **with GPS coordinates**. Never versioned or published. |
 | `processed/` | no | `trips.parquet` and `vehicles.parquet` (`make data`), features, H3 cells, predictions and electrification tables: no coordinates. |
-| `app/` | **yes** (< 5 MB total) | Precomputed artifacts the app reads (step 6.6). |
+| `app/` | **yes** (0.66 MB) | Tables the app and the static report read (`make evaluate`); see below. |
 
 ## Source and license
 
@@ -282,10 +282,20 @@ Even after the authors' de-identification, GPS traces are personal data. In this
 charging, negative discharging), `hv_soc_pct`, `hv_voltage_v`, `stft_b1`, `stft_b2`, `ltft_b1`,
 `ltft_b2`.
 
+`app/` (versioned, written by `src/energylens/app_data.py`; the app never trains):
+
+| File | Rows | Content |
+|---|--:|---|
+| `cells.parquet` | 925 | The published H3 cells (`processed/h3_cells.parquet`, checked against the privacy contract) plus `boundary_lat` and `boundary_lon`, the hexagon outline for the static map. |
+| `trips.parquet` | 3,157 | Test trips: `trip_id` (1 to n by start time), `date`, `hour`, `veh_id`, type and class, `distance_km`, `oat_c`, `speed_mean_kmh`, `stops_per_km`, `idle_share`, `kinetic_kj_per_km`, actual `fuel_l_100km`, `p10`, `p50`, `p90` and every `shap_*` and `shapf_*` column. No coordinates and no exact start time. |
+| `coaching.parquet` | 158 | `processed/vehicle_efficiency.parquet`. |
+| `vehicle_days.parquet`, `vehicle_fuel.parquet` | 24,033 and 301 | As in `processed/`; the app recomputes the electric replacement from them. |
+| `metrics.json` | — | Data counts, model metrics, electrification report, privacy rules, SHAP groups and the default assumptions. |
+
 Contracts live in `src/energylens/schemas.py` (pandera on Polars).
 
 ## Synthetic data and assumptions
 
-- No synthetic data; `app/demo.parquet` is the template's demo table until step 6.6.
+- No synthetic data.
 - The electrification assumptions without a source (usable share of the range, suitability
   thresholds) are labelled **Assumption** above and editable.

@@ -15,7 +15,7 @@ else
 endif
 PY := $(BIN)/python
 
-.PHONY: help setup requirements data features train evaluate app test lint format all clean
+.PHONY: help setup requirements data features train evaluate figures report app test lint format all clean
 
 help: ## List targets
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -39,6 +39,13 @@ train: ## Quantile model of expected consumption, baselines, SHAP
 
 evaluate: ## Evaluate vs baseline and write app artifacts to data/app/
 	$(PY) -m $(PKG) evaluate
+
+figures: ## App charts as PNG in reports/figures/ (needs Chrome or Chromium)
+	$(PY) -m $(PKG).figures
+
+report: ## Static Quarto backup of the app in report/_site (needs Quarto)
+	$(PY) scripts/build_report.py
+	quarto render report
 
 app: ## Run the Streamlit app locally
 	$(BIN)/streamlit run app/streamlit_app.py

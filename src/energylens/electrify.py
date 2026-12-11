@@ -119,6 +119,7 @@ def vehicle_fuel(features: pl.DataFrame) -> pl.DataFrame:
         .group_by("veh_id", "vehicle_type", "vehicle_class")
         .agg(fuel_trips=pl.len(), l_100km=pl.col("fuel_l_100km").median())
         .filter(pl.col("fuel_trips") >= MIN_FUEL_TRIPS)
+        .sort("veh_id")
     )
 
 
@@ -230,9 +231,20 @@ def summarize(v: pl.DataFrame) -> dict:
                 "co2_saved_median_kg_1000km": float(p["co2_saved_kg_1000km"].median()),
                 "co2_worse_with_ev": int((p["co2_saved_kg_1000km"] < 0).sum()),
             }
-            for (t,), p in v.group_by("vehicle_type")
+            for (t,), p in sorted(v.group_by("vehicle_type"), key=lambda g: g[0])
         },
     }
+
+
+def rounded(x, digits: int = 6):
+    """Round floats so the report does not change with the order of parallel sums."""
+    if isinstance(x, float):
+        return round(x, digits)
+    if isinstance(x, dict):
+        return {k: rounded(v, digits) for k, v in x.items()}
+    if isinstance(x, list):
+        return [rounded(v, digits) for v in x]
+    return x
 
 
 def run(processed_dir: Path = PROCESSED, reports_dir: Path = REPORTS) -> dict:
@@ -259,7 +271,7 @@ def run(processed_dir: Path = PROCESSED, reports_dir: Path = REPORTS) -> dict:
     result.write_parquet(processed_dir / "electrification.parquet")
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "electrification.json").write_text(
-        json.dumps(metrics, indent=2, default=str) + "\n", encoding="utf-8", newline="\n"
+        json.dumps(rounded(metrics), indent=2, default=str) + "\n", encoding="utf-8", newline="\n"
     )
     (reports_dir / "electrification.md").write_text(report(metrics), encoding="utf-8", newline="\n")
     log.info("electrification: %s", metrics["scaled"])

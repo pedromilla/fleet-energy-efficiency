@@ -18,6 +18,7 @@ dependencies = [
     "pandera==0.36.0",
     "plotly==7.2.0",
     "polars==2.2.0",
+    "pydeck==0.9.3",
     "streamlit==1.68.0",
 ]
 
@@ -32,6 +33,7 @@ pipeline = [
     "scikit-learn==1.9.1",
 ]
 dev = [
+    "kaleido==1.5.2",  # make figures (needs Chrome or Chromium)
     "pytest==9.2.0",
     "ruff==0.17.6",
 ]
@@ -51,6 +53,11 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 "src/energylens/ingest.py" = ["E501"]
 # Report tables and cited assumptions do not fit in 100 characters.
 "src/energylens/electrify.py" = ["E501"]
+# Spanish texts, hover templates and generated tables of the app and the docs.
+"src/energylens/charts.py" = ["E501"]
+"src/energylens/guide.py" = ["E501"]
+"src/energylens/docs.py" = ["E501"]
+"scripts/build_report.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

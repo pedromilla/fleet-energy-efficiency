@@ -2,22 +2,8 @@
 
 from __future__ import annotations
 
-import pandera.pandas as pa
 import pandera.polars as pap
 import polars as pl
-
-# Template demo table, read by the placeholder app until step 6.6.
-DEMO_SCHEMA = pa.DataFrameSchema(
-    {
-        "asset_id": pa.Column(str, pa.Check.str_matches(r"^A\d{2}$")),
-        "period": pa.Column("datetime64[ns]"),
-        "value": pa.Column(float, pa.Check.ge(0)),
-    },
-    unique=["asset_id", "period"],
-    strict=True,
-    coerce=True,
-)
-
 
 TYPES = ["ICE", "HEV", "PHEV", "EV"]
 

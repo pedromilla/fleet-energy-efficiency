@@ -28,6 +28,7 @@ def apply_theme(fig: go.Figure) -> go.Figure:
     fig.update_layout(
         font={"family": FONT, "color": PALETTE["text"], "size": 16},
         colorway=CHART,
+        separators=",.",  # Spanish: decimal comma, thousands dot
         paper_bgcolor=PALETTE["surface"],
         plot_bgcolor=PALETTE["surface"],
         margin={"l": 48, "r": 16, "t": 56, "b": 40},

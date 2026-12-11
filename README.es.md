@@ -1,6 +1,6 @@
 # EnergyLens — a quién capacitar y qué autos electrificar, descontando ruta, clima y vehículo
 
-[![CI](https://github.com/[GITHUB_USER]/fleet-energy-efficiency/actions/workflows/ci.yml/badge.svg)](https://github.com/[GITHUB_USER]/fleet-energy-efficiency/actions/workflows/ci.yml)
+[![CI](https://github.com/pedromilla/fleet-energy-efficiency/actions/workflows/ci.yml/badge.svg)](https://github.com/pedromilla/fleet-energy-efficiency/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-0E5A5C)
 ![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-A4521B)
 
@@ -25,7 +25,7 @@
 
 - **App (Streamlit Community Cloud):** [DEMO_URL_P08]
 - **Respaldo estático (reporte Quarto en GitHub Pages):**
-  https://[GITHUB_USER].github.io/fleet-energy-efficiency/
+  https://pedromilla.github.io/fleet-energy-efficiency/
 
 Ambas leen resultados precalculados de `data/app/` (menos de 1 MB) y nunca entrenan. Pasos de
 despliegue: [`docs/deploy.md`](docs/deploy.md).
@@ -157,5 +157,5 @@ make test lint
 - Electrificación por ruta para flotas con rutas fijas, más costo total de propiedad.
 - Grupos de estilo de manejo (HDBSCAN) para orientar el contenido de la capacitación.
 
-Código bajo [licencia MIT](LICENSE) © [NOMBRE_APELLIDO]. Los datos conservan su licencia original
+Código bajo [licencia MIT](LICENSE) © Pedro Milla. Los datos conservan su licencia original
 (VED: Apache 2.0).

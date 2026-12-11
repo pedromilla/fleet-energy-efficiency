@@ -1,6 +1,6 @@
 # EnergyLens — whom to coach and which cars to electrify, with route, weather and vehicle taken out
 
-[![CI](https://github.com/[GITHUB_USER]/fleet-energy-efficiency/actions/workflows/ci.yml/badge.svg)](https://github.com/[GITHUB_USER]/fleet-energy-efficiency/actions/workflows/ci.yml)
+[![CI](https://github.com/pedromilla/fleet-energy-efficiency/actions/workflows/ci.yml/badge.svg)](https://github.com/pedromilla/fleet-energy-efficiency/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-0E5A5C)
 ![License: MIT](https://img.shields.io/badge/license-MIT-A4521B)
 
@@ -25,7 +25,7 @@
 
 - **App (Streamlit Community Cloud):** [DEMO_URL_P08]
 - **Static backup (Quarto report on GitHub Pages):**
-  https://[GITHUB_USER].github.io/fleet-energy-efficiency/
+  https://pedromilla.github.io/fleet-energy-efficiency/
 
 Both read precomputed results from `data/app/` (under 1 MB) and never train; the interface is in
 Spanish. Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
@@ -155,5 +155,5 @@ make test lint
 - Route-level electrification for fleets with fixed routes, plus total cost of ownership.
 - Clusters of driving style (HDBSCAN) to target coaching content.
 
-Code under the [MIT License](LICENSE) © [NOMBRE_APELLIDO]. Data keeps its original license
+Code under the [MIT License](LICENSE) © Pedro Milla. Data keeps its original license
 (VED: Apache 2.0).

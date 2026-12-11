@@ -23,7 +23,7 @@
 
 ## Live demo
 
-- **App (Streamlit Community Cloud):** [DEMO_URL_P08]
+- **App (Streamlit Community Cloud):** https://energylens.streamlit.app/
 - **Static backup (Quarto report on GitHub Pages):**
   https://pedromilla.github.io/fleet-energy-efficiency/
 
